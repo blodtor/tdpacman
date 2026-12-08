@@ -1,0 +1,43 @@
+# Для сборки из под Windows 10 версии игры для DOS
+# с помощью Open Watcom 1.9  http://www.openwatcom.org/
+#
+# чтоб версию под DOS собрать:
+# > wmake tpacman.exe
+#
+
+# модель памяти при сборке под DOS
+memory_model = -mc
+
+# опции компиляции под DOS
+compile_options = -0 $(memory_model) -oh -os -s -zp2 -zpw -we
+
+# имена объектных файлов которые нужно получить в процессе сборки под DOS
+objs = md.obj music.obj tpacman.obj
+
+# собираем из под Windows исполняемые файлы для DOS с удалением файлов прошлой сборки
+all : clean tpacman.exe
+
+# удалить все фалы сборки
+clean : .symbolic
+  @del tpacman.exe  
+  @del *.obj
+  @del *.map
+  @del *.o
+
+patch : .symbolic
+  ..\..\utils\ptach tpacman.exe tpacman.map $(memory_model)
+
+.asm : $(tcp_c_dir)
+
+.cpp : $(tcp_c_dir)
+
+.asm.obj :
+  wasm -0 $(memory_model) $[*
+
+.cpp.obj :
+  wpp $[* $(compile_options)
+
+# сборка для DOS
+# Нужен openwatcom 1.9
+tpacman.exe: $(tcpobjs) $(objs)
+  wlink system dos option map option eliminate option stack=4096 name $@ file *.obj
